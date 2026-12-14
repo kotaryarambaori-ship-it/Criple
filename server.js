@@ -1,0 +1,161 @@
+require('dotenv').config();
+const express = require('express');
+const path = require('path');
+const crypto = require('crypto');
+const multer = require('multer');
+const { Pool } = require('pg');
+const { v2: cloudinary } = require('cloudinary');
+
+const app = express();
+const PORT = process.env.PORT || 3000;
+const ADMIN_KEY = process.env.ADMIN_KEY || '';
+const hasCloudinary = Boolean(process.env.CLOUDINARY_CLOUD_NAME && process.env.CLOUDINARY_API_KEY && process.env.CLOUDINARY_API_SECRET);
+const hasDatabase = Boolean(process.env.DATABASE_URL);
+const pool = hasDatabase ? new Pool({
+  connectionString: process.env.DATABASE_URL,
+  ssl: process.env.DATABASE_URL.includes('localhost') ? false : { rejectUnauthorized: false }
+}) : null;
+
+if (hasCloudinary) {
+  cloudinary.config({
+    cloud_name: process.env.CLOUDINARY_CLOUD_NAME,
+    api_key: process.env.CLOUDINARY_API_KEY,
+    api_secret: process.env.CLOUDINARY_API_SECRET
+  });
+}
+
+app.use(express.json({ limit: '1mb' }));
+app.use(express.urlencoded({ extended: true }));
+app.use(express.static(path.join(__dirname, 'public')));
+app.get('/', (_req, res) => res.sendFile(path.join(__dirname, 'index.html')));
+
+async function initializeDatabase() {
+  if (!pool) return;
+  await pool.query(`
+    CREATE TABLE IF NOT EXISTS booking_enquiries (
+      id BIGSERIAL PRIMARY KEY,
+      name TEXT NOT NULL,
+      phone TEXT NOT NULL,
+      pickup TEXT NOT NULL,
+      destination TEXT NOT NULL,
+      preferred_date DATE,
+      goods TEXT,
+      message TEXT,
+      created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+    );
+    CREATE TABLE IF NOT EXISTS gallery_photos (
+      id BIGSERIAL PRIMARY KEY,
+      url TEXT NOT NULL,
+      public_id TEXT NOT NULL,
+      created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+    );
+  `);
+}
+
+function requireAdmin(req, res, next) {
+  const supplied = req.get('x-admin-key') || '';
+  if (!ADMIN_KEY) return res.status(503).json({ error: 'Admin is not configured. Set ADMIN_KEY on the hosting service.' });
+  const a = Buffer.from(supplied);
+  const b = Buffer.from(ADMIN_KEY);
+  if (a.length !== b.length || !crypto.timingSafeEqual(a, b)) {
+    return res.status(401).json({ error: 'Incorrect admin key.' });
+  }
+  next();
+}
+
+const upload = multer({
+  storage: multer.memoryStorage(),
+  limits: { fileSize: 8 * 1024 * 1024, files: 8 },
+  fileFilter: (_req, file, cb) => {
+    if (!file.mimetype || !file.mimetype.startsWith('image/')) return cb(new Error('Only image files are allowed.'));
+    cb(null, true);
+  }
+});
+
+app.get('/api/health', async (_req, res) => {
+  let database = 'not_configured';
+  if (pool) {
+    try { await pool.query('SELECT 1'); database = 'connected'; }
+    catch (_e) { database = 'error'; }
+  }
+  res.json({ ok: true, service: 'Sailesh Truck Owner Website API', database, photoStorage: hasCloudinary ? 'cloudinary' : 'not_configured', adminConfigured: Boolean(ADMIN_KEY) });
+});
+
+app.post('/api/bookings', async (req, res) => {
+  const { name, phone, pickup, destination, date, goods, message } = req.body || {};
+  if (![name, phone, pickup, destination].every(v => typeof v === 'string' && v.trim())) {
+    return res.status(400).json({ error: 'Name, phone, pickup and destination are required.' });
+  }
+  if (!pool) return res.status(503).json({ error: 'Database is not configured yet. Set DATABASE_URL to enable online booking storage.' });
+  try {
+    const result = await pool.query(
+      'INSERT INTO booking_enquiries (name, phone, pickup, destination, preferred_date, goods, message) VALUES ($1,$2,$3,$4,$5,$6,$7) RETURNING id',
+      [name.trim(), phone.trim(), pickup.trim(), destination.trim(), date || null, goods || null, message || null]
+    );
+    res.status(201).json({ ok: true, id: result.rows[0].id });
+  } catch (error) {
+    console.error('Booking save failed:', error.message);
+    res.status(500).json({ error: 'Could not save booking enquiry.' });
+  }
+});
+
+app.get('/api/photos', async (_req, res) => {
+  if (!pool) return res.json({ photos: [] });
+  try {
+    const result = await pool.query('SELECT id, url, created_at FROM gallery_photos ORDER BY created_at DESC LIMIT 100');
+    res.json({ photos: result.rows });
+  } catch (error) {
+    console.error('Gallery read failed:', error.message);
+    res.status(500).json({ error: 'Could not load gallery.' });
+  }
+});
+
+app.post('/api/admin/photos', requireAdmin, upload.array('photos', 8), async (req, res) => {
+  if (!hasCloudinary) return res.status(503).json({ error: 'Photo storage is not configured. Add CLOUDINARY_CLOUD_NAME, CLOUDINARY_API_KEY and CLOUDINARY_API_SECRET.' });
+  if (!pool) return res.status(503).json({ error: 'Database is not configured. Add DATABASE_URL before uploading photos.' });
+  if (!req.files || !req.files.length) return res.status(400).json({ error: 'Choose at least one image.' });
+  try {
+    const uploaded = [];
+    for (const file of req.files) {
+      const result = await new Promise((resolve, reject) => {
+        const stream = cloudinary.uploader.upload_stream(
+          { folder: 'sailesh-truck-owner', resource_type: 'image' },
+          (error, value) => error ? reject(error) : resolve(value)
+        );
+        stream.end(file.buffer);
+      });
+      const saved = await pool.query(
+        'INSERT INTO gallery_photos (url, public_id) VALUES ($1,$2) RETURNING id',
+        [result.secure_url, result.public_id]
+      );
+      uploaded.push({ id: saved.rows[0].id, url: result.secure_url });
+    }
+    res.status(201).json({ ok: true, uploaded: uploaded.length, photos: uploaded });
+  } catch (error) {
+    console.error('Photo upload failed:', error.message);
+    res.status(500).json({ error: 'Photo upload failed. Please try again.' });
+  }
+});
+
+app.get('/api/admin/bookings', requireAdmin, async (_req, res) => {
+  if (!pool) return res.status(503).json({ error: 'Database is not configured.' });
+  try {
+    const result = await pool.query('SELECT id, name, phone, pickup, destination, preferred_date, goods, message, created_at FROM booking_enquiries ORDER BY created_at DESC LIMIT 200');
+    res.json({ bookings: result.rows });
+  } catch (error) {
+    console.error('Booking list failed:', error.message);
+    res.status(500).json({ error: 'Could not load bookings.' });
+  }
+});
+
+app.use((error, _req, res, _next) => {
+  if (error instanceof multer.MulterError) return res.status(400).json({ error: error.code === 'LIMIT_FILE_SIZE' ? 'Each photo must be 8 MB or smaller.' : error.message });
+  res.status(400).json({ error: error.message || 'Invalid request.' });
+});
+
+initializeDatabase().then(() => {
+  app.listen(PORT, () => console.log(`Sailesh Truck Owner website listening on ${PORT}`));
+}).catch(error => {
+  console.error('Database initialization failed:', error);
+  process.exit(1);
+});
