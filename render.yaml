@@ -1,0 +1,29 @@
+services:
+  - type: web
+    name: sailesh-truck-owner
+    runtime: node
+    region: oregon
+    plan: free
+    buildCommand: npm install
+    startCommand: npm start
+    envVars:
+      - key: NODE_VERSION
+        value: 20
+      - key: DATABASE_URL
+        fromDatabase:
+          name: sailesh-truck-db
+          property: connectionString
+      - key: ADMIN_KEY
+        generateValue: true
+      - key: CLOUDINARY_CLOUD_NAME
+        sync: false
+      - key: CLOUDINARY_API_KEY
+        sync: false
+      - key: CLOUDINARY_API_SECRET
+        sync: false
+databases:
+  - name: sailesh-truck-db
+    databaseName: sailesh_truck
+    user: sailesh_truck_user
+    region: oregon
+    plan: free
