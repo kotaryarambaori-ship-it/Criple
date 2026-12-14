@@ -4,25 +4,20 @@ const path = require('path');
 const crypto = require('crypto');
 const multer = require('multer');
 const { Pool } = require('pg');
-const { v2: cloudinary } = require('cloudinary');
 
 const app = express();
 const PORT = process.env.PORT || 3000;
 const ADMIN_KEY = process.env.ADMIN_KEY || '';
-const hasCloudinary = Boolean(process.env.CLOUDINARY_CLOUD_NAME && process.env.CLOUDINARY_API_KEY && process.env.CLOUDINARY_API_SECRET);
+const GITHUB_TOKEN = process.env.GITHUB_TOKEN || '';
+const GITHUB_OWNER = process.env.GITHUB_OWNER || 'kotaryarambaori-ship-it';
+const GITHUB_REPO = process.env.GITHUB_REPO || 'Criple';
+const GITHUB_BRANCH = process.env.GITHUB_BRANCH || 'main';
+const hasGitHubStorage = Boolean(GITHUB_TOKEN);
 const hasDatabase = Boolean(process.env.DATABASE_URL);
 const pool = hasDatabase ? new Pool({
   connectionString: process.env.DATABASE_URL,
   ssl: process.env.DATABASE_URL.includes('localhost') ? false : { rejectUnauthorized: false }
 }) : null;
-
-if (hasCloudinary) {
-  cloudinary.config({
-    cloud_name: process.env.CLOUDINARY_CLOUD_NAME,
-    api_key: process.env.CLOUDINARY_API_KEY,
-    api_secret: process.env.CLOUDINARY_API_SECRET
-  });
-}
 
 app.use(express.json({ limit: '1mb' }));
 app.use(express.urlencoded({ extended: true }));
@@ -72,13 +67,53 @@ const upload = multer({
   }
 });
 
+function safeImageExtension(file) {
+  const byMime = { 'image/jpeg': 'jpg', 'image/png': 'png', 'image/webp': 'webp', 'image/gif': 'gif', 'image/avif': 'avif' };
+  return byMime[file.mimetype] || 'jpg';
+}
+
+async function saveImageToGitHub(file) {
+  const stamp = new Date().toISOString().replace(/[:.]/g, '-');
+  const random = crypto.randomBytes(4).toString('hex');
+  const filename = `truck-${stamp}-${random}.${safeImageExtension(file)}`;
+  const repoPath = `public/uploads/${filename}`;
+  const apiUrl = `https://api.github.com/repos/${GITHUB_OWNER}/${GITHUB_REPO}/contents/${repoPath}`;
+  const response = await fetch(apiUrl, {
+    method: 'PUT',
+    headers: {
+      'Authorization': `Bearer ${GITHUB_TOKEN}`,
+      'Accept': 'application/vnd.github+json',
+      'X-GitHub-Api-Version': '2022-11-28',
+      'Content-Type': 'application/json'
+    },
+    body: JSON.stringify({
+      message: `Add truck gallery photo ${filename}`,
+      content: file.buffer.toString('base64'),
+      branch: GITHUB_BRANCH
+    })
+  });
+  const data = await response.json().catch(() => ({}));
+  if (!response.ok) {
+    console.error('GitHub photo save failed:', response.status, data.message || '');
+    throw new Error(response.status === 401 || response.status === 403
+      ? 'GitHub token is invalid or does not have Contents write permission.'
+      : response.status === 404
+        ? 'GitHub repository or branch was not found. Check GITHUB_OWNER, GITHUB_REPO and GITHUB_BRANCH.'
+        : 'GitHub could not save this photo. Please try again.');
+  }
+  return {
+    path: repoPath,
+    url: `https://raw.githubusercontent.com/${GITHUB_OWNER}/${GITHUB_REPO}/${GITHUB_BRANCH}/${repoPath}`
+  };
+}
+
 app.get('/api/health', async (_req, res) => {
   let database = 'not_configured';
   if (pool) {
     try { await pool.query('SELECT 1'); database = 'connected'; }
     catch (_e) { database = 'error'; }
   }
-  res.json({ ok: true, service: 'Sailesh Truck Owner Website API', database, photoStorage: hasCloudinary ? 'cloudinary' : 'not_configured', adminConfigured: Boolean(ADMIN_KEY) });
+  res.json({ ok: true, service: 'Sailesh Truck Owner Website API', database, photoStorage: hasGitHubStorage ? 'github' : 'not_configured', adminConfigured: Boolean(ADMIN_KEY) });
 });
 
 app.post('/api/bookings', async (req, res) => {
@@ -111,29 +146,23 @@ app.get('/api/photos', async (_req, res) => {
 });
 
 app.post('/api/admin/photos', requireAdmin, upload.array('photos', 8), async (req, res) => {
-  if (!hasCloudinary) return res.status(503).json({ error: 'Photo storage is not configured. Add CLOUDINARY_CLOUD_NAME, CLOUDINARY_API_KEY and CLOUDINARY_API_SECRET.' });
+  if (!hasGitHubStorage) return res.status(503).json({ error: 'Photo storage is not configured. Add GITHUB_TOKEN with Contents read/write permission.' });
   if (!pool) return res.status(503).json({ error: 'Database is not configured. Add DATABASE_URL before uploading photos.' });
   if (!req.files || !req.files.length) return res.status(400).json({ error: 'Choose at least one image.' });
   try {
     const uploaded = [];
     for (const file of req.files) {
-      const result = await new Promise((resolve, reject) => {
-        const stream = cloudinary.uploader.upload_stream(
-          { folder: 'sailesh-truck-owner', resource_type: 'image' },
-          (error, value) => error ? reject(error) : resolve(value)
-        );
-        stream.end(file.buffer);
-      });
+      const savedToGitHub = await saveImageToGitHub(file);
       const saved = await pool.query(
         'INSERT INTO gallery_photos (url, public_id) VALUES ($1,$2) RETURNING id',
-        [result.secure_url, result.public_id]
+        [savedToGitHub.url, savedToGitHub.path]
       );
-      uploaded.push({ id: saved.rows[0].id, url: result.secure_url });
+      uploaded.push({ id: saved.rows[0].id, url: savedToGitHub.url });
     }
     res.status(201).json({ ok: true, uploaded: uploaded.length, photos: uploaded });
   } catch (error) {
     console.error('Photo upload failed:', error.message);
-    res.status(500).json({ error: 'Photo upload failed. Please try again.' });
+    res.status(500).json({ error: error.message || 'Photo upload failed. Please try again.' });
   }
 });
 
