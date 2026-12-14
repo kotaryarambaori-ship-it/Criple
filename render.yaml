@@ -15,12 +15,14 @@ services:
           property: connectionString
       - key: ADMIN_KEY
         generateValue: true
-      - key: CLOUDINARY_CLOUD_NAME
+      - key: GITHUB_TOKEN
         sync: false
-      - key: CLOUDINARY_API_KEY
-        sync: false
-      - key: CLOUDINARY_API_SECRET
-        sync: false
+      - key: GITHUB_OWNER
+        value: kotaryarambaori-ship-it
+      - key: GITHUB_REPO
+        value: Criple
+      - key: GITHUB_BRANCH
+        value: main
 databases:
   - name: sailesh-truck-db
     databaseName: sailesh_truck
