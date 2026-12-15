@@ -144,7 +144,5 @@ $('#loadBookingsBtn').addEventListener('click',async()=>{
 });
 $('#uploadBtn').addEventListener('click',async()=>{const files=$('#photoFiles').files,key=$('#adminKey').value,status=$('#uploadStatus');if(!files.length){status.textContent='Please choose one or more photos from your phone.';return}if(!key){status.textContent='Please enter the admin key.';return}const fd=new FormData();for(const f of files)fd.append('photos',f);status.textContent='Uploading photos…';try{const r=await fetch('/api/admin/photos',{method:'POST',headers:{'x-admin-key':key},body:fd});const d=await r.json();if(!r.ok)throw new Error(d.error||'Upload failed');status.textContent='✓ '+d.uploaded+' photo(s) uploaded. They are now in the online gallery.';$('#photoFiles').value='';$('#photoPreview').innerHTML='';await loadGallery()}catch(err){status.textContent='Upload failed: '+err.message+'. Check server storage configuration.'}});
 </script>
-<script>
-(async()=>{try{const r=await fetch('/api/photos',{cache:'no-store'});if(!r.ok)return;const d=await r.json();const first=Array.isArray(d.photos)&&d.photos[0];if(first&&first.url){const img=document.getElementById('ownerPhotoTopImg');img.src=first.url;document.getElementById('ownerPhotoTop').style.display='block';}}catch(e){console.warn('Owner profile photo unavailable',e)}})();
-</script>
+<script>(async()=>{try{const r=await fetch('/owner-profile.jpg.b64',{cache:'no-store'});if(!r.ok)throw new Error('photo asset unavailable');const b64=(await r.text()).trim();const img=document.getElementById('ownerPhotoTopImg');img.src='data:image/jpeg;base64,'+b64;document.getElementById('ownerPhotoTop').style.display='block';}catch(e){console.warn('Owner profile photo unavailable',e)}})();</script>
 </body></html>
