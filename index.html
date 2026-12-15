@@ -26,6 +26,19 @@
 .reveal{opacity:0;transform:translateY(18px);transition:opacity .65s ease,transform .65s ease}
 .reveal.visible{opacity:1;transform:translateY(0)}
 .section-head h2:after{content:"";display:block;width:66px;height:4px;border-radius:5px;background:linear-gradient(90deg,#ff8a25,#124e78);margin:12px auto 0}
+
+/* Animated truck imagery: slow cinematic movement without distracting visitors */
+.fleet-visual{background-size:112% auto;animation:fleetPhotoDrift 18s ease-in-out infinite alternate;overflow:hidden}
+.fleet-visual span{display:inline-block;animation:truckGlide 5s ease-in-out infinite alternate}
+.fleet-visual:before{content:"";position:absolute;z-index:1;left:0;right:0;bottom:0;height:5px;background:repeating-linear-gradient(90deg,#fff 0 30px,transparent 30px 55px);animation:roadMove 1.1s linear infinite;opacity:.85}
+.photo img{animation:galleryPhotoDrift 16s ease-in-out infinite alternate;will-change:transform}
+.photo:nth-child(2n) img{animation-duration:20s;animation-direction:alternate-reverse}
+.hero{background-size:cover,cover,auto 108%;animation:heroTruckPan 24s ease-in-out infinite alternate}
+@keyframes fleetPhotoDrift{from{background-position:45% center}to{background-position:58% center}}
+@keyframes truckGlide{from{transform:translateX(-7px)}to{transform:translateX(9px)}}
+@keyframes galleryPhotoDrift{from{transform:scale(1.02) translateX(-1%)}to{transform:scale(1.12) translateX(1%)}}
+@keyframes heroTruckPan{from{background-position:center,center,48% center}to{background-position:center,center,55% center}}
+
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{animation-duration:.01ms!important;animation-iteration-count:1!important;scroll-behavior:auto!important;transition-duration:.01ms!important}}
 
 
