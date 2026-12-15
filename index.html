@@ -90,6 +90,35 @@ async function loadGallery(){try{const r=await fetch('/api/photos');if(!r.ok)thr
 $('#photoFiles').addEventListener('change',()=>{const preview=$('#photoPreview');const grid=$('#galleryGrid');preview.innerHTML='';grid.innerHTML='';const files=Array.from($('#photoFiles').files||[]);for(const file of files){if(!file.type.startsWith('image/'))continue;const url=URL.createObjectURL(file);const card=document.createElement('div');card.className='photo';const img=document.createElement('img');img.alt=file.name;img.src=url;card.appendChild(img);preview.appendChild(card);const liveCard=document.createElement('div');liveCard.className='photo';const liveImg=document.createElement('img');liveImg.alt='Selected truck photo preview';liveImg.src=url;liveCard.appendChild(liveImg);grid.appendChild(liveCard)}});
 $('#date').addEventListener('input',e=>{const el=e.currentTarget;const digits=el.value.replace(/\D/g,'').slice(0,8);let formatted=digits.slice(0,2);if(digits.length>2)formatted+='/'+digits.slice(2,4);if(digits.length>4)formatted+='/'+digits.slice(4,8);el.value=formatted;});
 $('#bookingForm').addEventListener('submit',async e=>{e.preventDefault();const form=e.currentTarget;const status=$('#formStatus');if(!form.checkValidity()){form.reportValidity();return}status.textContent='Sending enquiry…';const payload=Object.fromEntries(new FormData(e.currentTarget).entries());if(payload.date){const m=payload.date.match(/^(\d{2})\/(\d{2})\/(\d{4})$/);if(!m){status.textContent='Preferred date DD/MM/YYYY format mein bharein, jaise 25/12/2026.';return}const day=Number(m[1]),month=Number(m[2]),year=Number(m[3]),check=new Date(Date.UTC(year,month-1,day));if(check.getUTCFullYear()!==year||check.getUTCMonth()!==month-1||check.getUTCDate()!==day){status.textContent='Sahi date bharein. Example: 25/12/2026.';return}payload.date=year+'-'+String(month).padStart(2,'0')+'-'+String(day).padStart(2,'0')}try{const r=await fetch('/api/bookings',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)});const d=await r.json();if(!r.ok)throw new Error(d.error||'Unable to save enquiry');status.textContent='✓ Your enquiry has been submitted successfully. Reference: '+d.id;form.reset()}catch(err){status.textContent='Enquiry could not be saved: '+err.message+'. Please try again after the website server is configured.'}});
+$('#loadBookingsBtn').addEventListener('click',async()=>{
+ const key=$('#bookingAdminKey').value.trim(),status=$('#bookingDashboardStatus'),list=$('#bookingDashboard'),button=$('#loadBookingsBtn');
+ if(!key){status.textContent='पहले Admin Key भरें।';return}
+ button.disabled=true;status.textContent='Enquiries लोड हो रही हैं…';list.replaceChildren();
+ try{
+  const r=await fetch('/api/admin/bookings',{headers:{'x-admin-key':key,'Accept':'application/json'},cache:'no-store'});
+  const data=await r.json();if(!r.ok)throw new Error(data.error||'Enquiries नहीं खुलीं');
+  const bookings=Array.isArray(data.bookings)?data.bookings:[];
+  if(!bookings.length){status.textContent='अभी कोई enquiry सेव नहीं है।';return}
+  status.textContent='कुल '+bookings.length+' enquiries मिलीं।';
+  for(const booking of bookings){
+   const card=document.createElement('article');card.className='booking-record';
+   const head=document.createElement('div');head.className='booking-record-head';
+   const ref=document.createElement('strong');ref.textContent='Reference: '+booking.id;
+   const time=document.createElement('span');time.textContent=booking.created_at?new Date(booking.created_at).toLocaleString('en-IN'):'';
+   head.append(ref,time);card.append(head);
+   const grid=document.createElement('div');grid.className='booking-record-grid';
+   const fields=[['नाम',booking.name],['मोबाइल नंबर',booking.phone],['Pickup Location',booking.pickup],['Destination',booking.destination],['Preferred Date',booking.preferred_date?new Date(booking.preferred_date).toLocaleDateString('en-IN'):'—'],['Goods / Load Type',booking.goods],['Additional Description',booking.message,true]];
+   for(const [label,value,full] of fields){
+    const field=document.createElement('div');field.className='booking-field'+(full?' full':'');
+    const title=document.createElement('strong');title.textContent=label;
+    const detail=document.createElement('span');detail.textContent=value===null||value===undefined||value===''?'—':String(value);
+    field.append(title,detail);grid.append(field);
+   }
+   card.append(grid);list.append(card);
+  }
+ }catch(error){status.textContent='त्रुटि: '+error.message}
+ finally{button.disabled=false}
+});
 $('#uploadBtn').addEventListener('click',async()=>{const files=$('#photoFiles').files,key=$('#adminKey').value,status=$('#uploadStatus');if(!files.length){status.textContent='Please choose one or more photos from your phone.';return}if(!key){status.textContent='Please enter the admin key.';return}const fd=new FormData();for(const f of files)fd.append('photos',f);status.textContent='Uploading photos…';try{const r=await fetch('/api/admin/photos',{method:'POST',headers:{'x-admin-key':key},body:fd});const d=await r.json();if(!r.ok)throw new Error(d.error||'Upload failed');status.textContent='✓ '+d.uploaded+' photo(s) uploaded. They are now in the online gallery.';$('#photoFiles').value='';$('#photoPreview').innerHTML='';await loadGallery()}catch(err){status.textContent='Upload failed: '+err.message+'. Check server storage configuration.'}});
 </script>
 </body></html>
