@@ -58,9 +58,13 @@
 
 
 .tracking-wrap{max-width:760px;margin:auto;padding:26px;border:1px solid var(--line);border-radius:18px;background:#fff;box-shadow:0 12px 32px #13283d0b}.track-form{display:grid;grid-template-columns:1fr 1fr;gap:12px}.track-form input,.track-form button{padding:13px;border:1px solid #dce4ec;border-radius:10px}.track-form button{background:var(--navy);color:#fff;font-weight:800;cursor:pointer}.track-result{margin-top:16px;line-height:1.7}.status-pill{display:inline-block;padding:5px 11px;border-radius:99px;background:#e7f4ec;color:#176b42;font-weight:800}.admin-controls{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px;padding-top:12px;border-top:1px solid var(--line)}.admin-controls select,.admin-controls input{padding:9px;border:1px solid #dce4ec;border-radius:8px}.pay-link{display:inline-flex;margin-top:10px;padding:12px 16px;background:#16865c;color:#fff;border-radius:10px;font-weight:800}@media(max-width:520px){.track-form{grid-template-columns:1fr}}
+
+.owner-top-photo{display:none;background:#07182a;padding:18px 5%;text-align:center;color:#fff}.owner-top-photo img{display:block;width:min(100%,520px);max-height:560px;object-fit:contain;margin:0 auto;border-radius:18px;border:3px solid #ffffff55;box-shadow:0 16px 40px #0005}.owner-top-photo p{margin:10px 0 0;font-weight:800;letter-spacing:.5px}
 </style>
 </head>
 <body>
+<section class="owner-top-photo" id="ownerPhotoTop" aria-label="Owner profile photo"><img id="ownerPhotoTopImg" alt="Sailesh Kumar - Truck Owner"><p>SAILESH KUMAR • TRUCK OWNER</p></section>
+
 <div class="top"><span>🚚 Reliable Transport • Sailesh Kumar</span><span>📍 Village Post Panduwa, Prayagraj, Uttar Pradesh</span></div>
 <div class="portal-strip"><span>सूचना एवं परिवहन सेवा पोर्टल</span><span>निजी ट्रक परिवहन सेवा • प्रयागराज, उत्तर प्रदेश</span></div>
 <header class="nav"><a class="brand" href="#home"><span class="logo">🚛</span><span>SAILESH KUMAR<br><small style="font-size:11px;color:#738397">TRUCK OWNER</small></span></a><button class="menu" id="menuBtn" aria-label="Open menu">☰</button><nav class="links" id="navLinks"><a href="#home">Home</a><a href="#fleet">Truck Fleet</a><a href="#services">Services</a><a href="#gallery">Gallery</a><a href="#booking">Booking</a><a href="#contact">Contact</a></nav><a class="btn" href="#booking">Book Transport</a></header>
@@ -139,5 +143,8 @@ $('#loadBookingsBtn').addEventListener('click',async()=>{
  finally{button.disabled=false}
 });
 $('#uploadBtn').addEventListener('click',async()=>{const files=$('#photoFiles').files,key=$('#adminKey').value,status=$('#uploadStatus');if(!files.length){status.textContent='Please choose one or more photos from your phone.';return}if(!key){status.textContent='Please enter the admin key.';return}const fd=new FormData();for(const f of files)fd.append('photos',f);status.textContent='Uploading photos…';try{const r=await fetch('/api/admin/photos',{method:'POST',headers:{'x-admin-key':key},body:fd});const d=await r.json();if(!r.ok)throw new Error(d.error||'Upload failed');status.textContent='✓ '+d.uploaded+' photo(s) uploaded. They are now in the online gallery.';$('#photoFiles').value='';$('#photoPreview').innerHTML='';await loadGallery()}catch(err){status.textContent='Upload failed: '+err.message+'. Check server storage configuration.'}});
+</script>
+<script>
+(async()=>{try{const r=await fetch('/api/photos',{cache:'no-store'});if(!r.ok)return;const d=await r.json();const first=Array.isArray(d.photos)&&d.photos[0];if(first&&first.url){const img=document.getElementById('ownerPhotoTopImg');img.src=first.url;document.getElementById('ownerPhotoTop').style.display='block';}}catch(e){console.warn('Owner profile photo unavailable',e)}})();
 </script>
 </body></html>
