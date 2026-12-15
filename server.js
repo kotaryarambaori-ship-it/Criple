@@ -8,7 +8,7 @@ const { Pool } = require('pg');
 const app = express();
 const PORT = process.env.PORT || 3000;
 const ADMIN_KEY = process.env.ADMIN_KEY || '';
-const GITHUB_TOKEN = process.env.GITHUB_TOKEN || '';
+const GITHUB_TOKEN = process.env.GITHUB_TOKEN || '';\nconst UPI_ID = process.env.UPI_ID || '';\nconst UPI_NAME = process.env.UPI_NAME || 'Sailesh Kumar';
 const GITHUB_OWNER = process.env.GITHUB_OWNER || 'kotaryarambaori-ship-it';
 const GITHUB_REPO = process.env.GITHUB_REPO || 'Criple';
 const GITHUB_BRANCH = process.env.GITHUB_BRANCH || 'main';
@@ -38,6 +38,11 @@ async function initializeDatabase() {
       message TEXT,
       created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
     );
+
+    ALTER TABLE booking_enquiries ADD COLUMN IF NOT EXISTS status TEXT NOT NULL DEFAULT 'Pending';
+    ALTER TABLE booking_enquiries ADD COLUMN IF NOT EXISTS payment_status TEXT NOT NULL DEFAULT 'Unpaid';
+    ALTER TABLE booking_enquiries ADD COLUMN IF NOT EXISTS quoted_amount NUMERIC(12,2);
+    ALTER TABLE booking_enquiries ADD COLUMN IF NOT EXISTS tracking_note TEXT;
     CREATE TABLE IF NOT EXISTS gallery_photos (
       id BIGSERIAL PRIMARY KEY,
       url TEXT NOT NULL,
@@ -134,6 +139,24 @@ app.post('/api/bookings', async (req, res) => {
   }
 });
 
+
+app.get('/api/track/:id', async (req, res) => {
+  if (!pool) return res.status(503).json({ error: 'Booking tracking is not available: database is not configured.' });
+  const phone = String(req.query.phone || '').replace(/\D/g, '');
+  if (!/^\d+$/.test(String(req.params.id)) || phone.length < 10) return res.status(400).json({ error: 'Valid Booking ID और registered mobile number डालें।' });
+  try {
+    const result = await pool.query('SELECT id, phone, pickup, destination, status, payment_status, quoted_amount, tracking_note FROM booking_enquiries WHERE id=$1', [req.params.id]);
+    const booking = result.rows[0];
+    if (!booking || String(booking.phone).replace(/\D/g, '') !== phone) return res.status(404).json({ error: 'इस ID और मोबाइल नंबर से booking नहीं मिली।' });
+    let paymentUrl = null;
+    if (UPI_ID && booking.quoted_amount && Number(booking.quoted_amount) > 0) {
+      const params = new URLSearchParams({ pa: UPI_ID, pn: UPI_NAME, am: String(booking.quoted_amount), cu: 'INR', tn: 'Booking '+booking.id });
+      paymentUrl = 'upi://pay?' + params.toString();
+    }
+    res.set('Cache-Control','no-store').json({ booking, paymentUrl });
+  } catch (error) { console.error('Tracking lookup failed:', error.message); res.status(500).json({ error: 'Tracking lookup failed.' }); }
+});
+
 app.get('/api/photos', async (_req, res) => {
   try {
     // The public gallery is read directly from the repository, not from the database.
@@ -199,12 +222,28 @@ app.post('/api/admin/photos', requireAdmin, upload.array('photos', 8), async (re
 app.get('/api/admin/bookings', requireAdmin, async (_req, res) => {
   if (!pool) return res.status(503).json({ error: 'Database is not configured.' });
   try {
-    const result = await pool.query('SELECT id, name, phone, pickup, destination, preferred_date, goods, message, created_at FROM booking_enquiries ORDER BY created_at DESC LIMIT 200');
+    const result = await pool.query('SELECT id, name, phone, pickup, destination, preferred_date, goods, message, status, payment_status, quoted_amount, tracking_note, created_at FROM booking_enquiries ORDER BY created_at DESC LIMIT 200');
     res.json({ bookings: result.rows });
   } catch (error) {
     console.error('Booking list failed:', error.message);
     res.status(500).json({ error: 'Could not load bookings.' });
   }
+});
+
+
+app.patch('/api/admin/bookings/:id', requireAdmin, async (req, res) => {
+  if (!pool) return res.status(503).json({ error: 'Database is not configured.' });
+  const { status, payment_status, quoted_amount, tracking_note } = req.body || {};
+  const allowedStatus = ['Pending','Confirmed','Loading','In Transit','Delivered','Cancelled'];
+  const allowedPayment = ['Unpaid','Payment Reported','Paid','Refunded'];
+  if (!allowedStatus.includes(status) || !allowedPayment.includes(payment_status)) return res.status(400).json({ error: 'Invalid booking or payment status.' });
+  const amount = quoted_amount === '' || quoted_amount === null || quoted_amount === undefined ? null : Number(quoted_amount);
+  if (amount !== null && (!Number.isFinite(amount) || amount < 0)) return res.status(400).json({ error: 'Invalid quotation amount.' });
+  try {
+    const result = await pool.query('UPDATE booking_enquiries SET status=$1,payment_status=$2,quoted_amount=$3,tracking_note=$4 WHERE id=$5 RETURNING id,status,payment_status,quoted_amount,tracking_note', [status,payment_status,amount,String(tracking_note || '').slice(0,500),req.params.id]);
+    if (!result.rowCount) return res.status(404).json({ error: 'Booking not found.' });
+    res.json({ ok: true, booking: result.rows[0] });
+  } catch (error) { console.error('Booking update failed:', error.message); res.status(500).json({ error: 'Could not update booking.' }); }
 });
 
 app.use((error, _req, res, _next) => {
