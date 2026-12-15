@@ -135,10 +135,33 @@ app.post('/api/bookings', async (req, res) => {
 });
 
 app.get('/api/photos', async (_req, res) => {
-  if (!pool) return res.json({ photos: [] });
   try {
-    const result = await pool.query('SELECT id, url, created_at FROM gallery_photos ORDER BY created_at DESC LIMIT 100');
-    res.json({ photos: result.rows });
+    // The public gallery is read directly from the repository, not from the database.
+    // This makes uploaded photos visible to every visitor opening the website link.
+    const apiUrl = `https://api.github.com/repos/${GITHUB_OWNER}/${GITHUB_REPO}/contents/public/uploads?ref=${encodeURIComponent(GITHUB_BRANCH)}`;
+    const headers = {
+      'Accept': 'application/vnd.github+json',
+      'X-GitHub-Api-Version': '2022-11-28'
+    };
+    if (GITHUB_TOKEN) headers.Authorization = `Bearer ${GITHUB_TOKEN}`;
+    const response = await fetch(apiUrl, { headers });
+    if (response.status === 404) return res.set('Cache-Control', 'no-store').json({ photos: [] });
+    if (!response.ok) {
+      console.error('GitHub gallery read failed:', response.status);
+      // If GitHub listing is unavailable, use the old database gallery as a fallback.
+      if (pool) {
+        const fallback = await pool.query('SELECT id, url, created_at FROM gallery_photos ORDER BY created_at DESC LIMIT 100');
+        return res.set('Cache-Control', 'no-store').json({ photos: fallback.rows });
+      }
+      return res.status(502).json({ error: 'Could not load online gallery photos.' });
+    }
+    const files = await response.json();
+    const photos = Array.isArray(files)
+      ? files.filter(file => file.type === 'file' && /\\.(jpe?g|png|webp|gif|avif)$/i.test(file.name))
+          .sort((a, b) => b.name.localeCompare(a.name))
+          .map(file => ({ id: file.sha, url: file.download_url || `https://raw.githubusercontent.com/${GITHUB_OWNER}/${GITHUB_REPO}/${GITHUB_BRANCH}/public/uploads/${encodeURIComponent(file.name)}` }))
+      : [];
+    res.set('Cache-Control', 'no-store').json({ photos });
   } catch (error) {
     console.error('Gallery read failed:', error.message);
     res.status(500).json({ error: 'Could not load gallery.' });
@@ -146,18 +169,25 @@ app.get('/api/photos', async (_req, res) => {
 });
 
 app.post('/api/admin/photos', requireAdmin, upload.array('photos', 8), async (req, res) => {
-  if (!hasGitHubStorage) return res.status(503).json({ error: 'Photo storage is not configured. Add GITHUB_TOKEN with Contents read/write permission.' });
-  if (!pool) return res.status(503).json({ error: 'Database is not configured. Add DATABASE_URL before uploading photos.' });
+  if (!hasGitHubStorage) return res.status(503).json({ error: 'Photo storage is not configured. Add GITHUB_TOKEN with Contents write permission.' });
   if (!req.files || !req.files.length) return res.status(400).json({ error: 'Choose at least one image.' });
   try {
     const uploaded = [];
     for (const file of req.files) {
       const savedToGitHub = await saveImageToGitHub(file);
-      const saved = await pool.query(
-        'INSERT INTO gallery_photos (url, public_id) VALUES ($1,$2) RETURNING id',
-        [savedToGitHub.url, savedToGitHub.path]
-      );
-      uploaded.push({ id: saved.rows[0].id, url: savedToGitHub.url });
+      // GitHub is the permanent source of truth for gallery photos. A database
+      // insert is optional and must never prevent a photo from being published.
+      if (pool) {
+        try {
+          await pool.query(
+            'INSERT INTO gallery_photos (url, public_id) VALUES ($1,$2)',
+            [savedToGitHub.url, savedToGitHub.path]
+          );
+        } catch (dbError) {
+          console.warn('Optional gallery database index was not updated:', dbError.message);
+        }
+      }
+      uploaded.push({ url: savedToGitHub.url });
     }
     res.status(201).json({ ok: true, uploaded: uploaded.length, photos: uploaded });
   } catch (error) {
