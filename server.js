@@ -263,6 +263,36 @@ app.post('/api/admin/photos', requireAdmin, upload.array('photos', 8), async (re
   }
 });
 
+
+// Save the owner's chosen permanent homepage photo as a small JSON file in GitHub.
+app.post('/api/admin/featured-photo', requireAdmin, async (req, res) => {
+  if (!hasGitHubStorage) return res.status(503).json({ error: 'Photo storage is not configured. Add GITHUB_TOKEN with Contents write permission.' });
+  const photoPath = String((req.body || {}).path || '');
+  if (!/^public\/uploads\/[A-Za-z0-9._-]+\.(jpe?g|png|webp|gif|avif)$/i.test(photoPath)) {
+    return res.status(400).json({ error: 'Please select a valid uploaded gallery photo.' });
+  }
+  const photoUrl = `https://raw.githubusercontent.com/${GITHUB_OWNER}/${GITHUB_REPO}/${GITHUB_BRANCH}/${photoPath.split('/').map(encodeURIComponent).join('/')}`;
+  const configPath = 'public/featured-photo.json';
+  const apiUrl = `https://api.github.com/repos/${GITHUB_OWNER}/${GITHUB_REPO}/contents/${configPath}`;
+  const headers = { 'Authorization': `Bearer ${GITHUB_TOKEN}`, 'Accept': 'application/vnd.github+json', 'X-GitHub-Api-Version': '2022-11-28', 'Content-Type': 'application/json' };
+  try {
+    let existingSha;
+    const current = await fetch(apiUrl + '?ref=' + encodeURIComponent(GITHUB_BRANCH), { headers });
+    if (current.ok) { const currentData = await current.json(); existingSha = currentData.sha; }
+    else if (current.status !== 404) throw new Error('Could not read current homepage photo setting from GitHub.');
+    const content = Buffer.from(JSON.stringify({ url: photoUrl, path: photoPath, updatedAt: new Date().toISOString() }, null, 2)).toString('base64');
+    const body = { message: 'Set permanent homepage featured photo', content, branch: GITHUB_BRANCH };
+    if (existingSha) body.sha = existingSha;
+    const saved = await fetch(apiUrl, { method: 'PUT', headers, body: JSON.stringify(body) });
+    const savedData = await saved.json().catch(() => ({}));
+    if (!saved.ok) throw new Error(savedData.message || 'GitHub could not save the homepage photo setting.');
+    res.json({ ok: true, url: photoUrl, path: photoPath });
+  } catch (error) {
+    console.error('Homepage photo setting failed:', error.message);
+    res.status(502).json({ error: error.message || 'Could not set homepage photo.' });
+  }
+});
+
 app.get('/api/admin/bookings', requireAdmin, async (_req, res) => {
   if (!pool) return res.status(503).json({ error: 'Database is not configured.' });
   try {
