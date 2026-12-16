@@ -226,7 +226,7 @@ app.get('/api/photos', async (_req, res) => {
     const photos = Array.isArray(files)
       ? files.filter(file => file.type === 'file' && /\\.(jpe?g|png|webp|gif|avif)$/i.test(file.name))
           .sort((a, b) => b.name.localeCompare(a.name))
-          .map(file => ({ id: file.sha, url: file.download_url || `https://raw.githubusercontent.com/${GITHUB_OWNER}/${GITHUB_REPO}/${GITHUB_BRANCH}/public/uploads/${encodeURIComponent(file.name)}` }))
+          .map(file => ({ id: file.sha, path: file.path || `public/uploads/${file.name}`, url: file.download_url || `https://raw.githubusercontent.com/${GITHUB_OWNER}/${GITHUB_REPO}/${GITHUB_BRANCH}/public/uploads/${encodeURIComponent(file.name)}` }))
       : [];
     res.set('Cache-Control', 'no-store').json({ photos });
   } catch (error) {
