@@ -45,6 +45,15 @@ async function initializeDatabase() {
     ALTER TABLE booking_enquiries ADD COLUMN IF NOT EXISTS payment_status TEXT NOT NULL DEFAULT 'Unpaid';
     ALTER TABLE booking_enquiries ADD COLUMN IF NOT EXISTS quoted_amount NUMERIC(12,2);
     ALTER TABLE booking_enquiries ADD COLUMN IF NOT EXISTS tracking_note TEXT;
+    CREATE TABLE IF NOT EXISTS customer_support_requests (
+      id BIGSERIAL PRIMARY KEY,
+      name TEXT NOT NULL,
+      phone TEXT NOT NULL,
+      category TEXT NOT NULL,
+      booking_id TEXT,
+      message TEXT NOT NULL,
+      created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+    );
     CREATE TABLE IF NOT EXISTS gallery_photos (
       id BIGSERIAL PRIMARY KEY,
       url TEXT NOT NULL,
@@ -141,6 +150,39 @@ app.post('/api/bookings', async (req, res) => {
   }
 });
 
+
+
+app.post('/api/support', async (req, res) => {
+  const { name, phone, category, booking_id, message } = req.body || {};
+  if (![name, phone, category, message].every(v => typeof v === 'string' && v.trim())) {
+    return res.status(400).json({ error: 'Name, phone, category and message are required.' });
+  }
+  if (name.trim().length > 100 || phone.trim().length > 18 || category.trim().length > 80 || String(booking_id || '').length > 40 || message.trim().length < 5 || message.trim().length > 2000) {
+    return res.status(400).json({ error: 'Please check the support form details and try again.' });
+  }
+  if (!pool) return res.status(503).json({ error: 'Customer support storage is not configured. Set DATABASE_URL.' });
+  try {
+    const result = await pool.query(
+      'INSERT INTO customer_support_requests (name, phone, category, booking_id, message) VALUES ($1,$2,$3,$4,$5) RETURNING id',
+      [name.trim(), phone.trim(), category.trim(), String(booking_id || '').trim() || null, message.trim()]
+    );
+    res.status(201).json({ ok: true, id: result.rows[0].id });
+  } catch (error) {
+    console.error('Support request save failed:', error.message);
+    res.status(500).json({ error: 'Could not save support request.' });
+  }
+});
+
+app.get('/api/admin/support', requireAdmin, async (_req, res) => {
+  if (!pool) return res.status(503).json({ error: 'Database is not configured.' });
+  try {
+    const result = await pool.query('SELECT id,name,phone,category,booking_id,message,created_at FROM customer_support_requests ORDER BY created_at DESC LIMIT 200');
+    res.json({ requests: result.rows });
+  } catch (error) {
+    console.error('Support request list failed:', error.message);
+    res.status(500).json({ error: 'Could not load support requests.' });
+  }
+});
 
 app.get('/api/track/:id', async (req, res) => {
   if (!pool) return res.status(503).json({ error: 'Booking tracking is not available: database is not configured.' });
