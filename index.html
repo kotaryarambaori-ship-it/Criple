@@ -121,7 +121,7 @@ section:not(.hero):not(.owner-profile-photo){position:relative}
 
 <div class="top"><span>🚚 Reliable Transport • Sailesh Kumar</span><span>📍 Village Post Panduwa, Prayagraj, Uttar Pradesh</span></div>
 <div class="portal-strip"><span>सूचना एवं परिवहन सेवा पोर्टल</span><span>निजी ट्रक परिवहन सेवा • प्रयागराज, उत्तर प्रदेश</span></div>
-<header class="nav"><a class="brand" href="#home"><span class="logo">🚛</span><span>SAILESH KUMAR<br><small style="font-size:11px;color:#738397">TRUCK OWNER</small></span></a><button class="menu" id="menuBtn" aria-label="Open menu">☰</button><nav class="links" id="navLinks"><a href="#home">Home</a><a href="#fleet">Truck Fleet</a><a href="#services">Services</a><a href="#gallery">Gallery</a><a href="#booking">Booking</a><a href="#contact">Contact</a></nav><a class="btn" href="#booking">Book Transport</a></header>
+<header class="nav"><a class="brand" href="#home"><span class="logo">🚛</span><span>SAILESH KUMAR<br><small style="font-size:11px;color:#738397">TRUCK OWNER</small></span></a><button class="menu" id="menuBtn" aria-label="Open menu">☰</button><nav class="links" id="navLinks"><a href="#home">Home</a><a href="#fleet">Truck Fleet</a><a href="#services">Services</a><a href="#gallery">Gallery</a><a href="#booking">Booking</a><a href="#customer-service">Support</a><a href="#contact">Contact</a></nav><a class="btn" href="#booking">Book Transport</a></header>
 <div class="ticker" aria-label="Transport service highlights"><div class="ticker-track"><span>🚛 भरोसेमंद ट्रांसपोर्ट • सुरक्षित माल ढुलाई • समय पर संपर्क • ऑनलाइन बुकिंग पूछताछ • प्रयागराज से सेवा</span><span>🚚 BOOKING ENQUIRY • GOODS TRANSPORT • ROUTE DETAILS • TRUCK PHOTO GALLERY • PANDUWA, PRAYAGRAJ</span><span>🚛 भरोसेमंद ट्रांसपोर्ट • सुरक्षित माल ढुलाई • समय पर संपर्क • ऑनलाइन बुकिंग पूछताछ • प्रयागराज से सेवा</span><span>🚚 BOOKING ENQUIRY • GOODS TRANSPORT • ROUTE DETAILS • TRUCK PHOTO GALLERY • PANDUWA, PRAYAGRAJ</span></div></div>
 <main>
 <section class="hero" id="home"><div><div class="eyebrow">Your transport connection • Panduwa</div><h1>Moving Goods.<br><em>Building Trust.</em></h1><p>Welcome to Sailesh Kumar Truck Owner's website. Transport and truck booking enquiries from Village Post Panduwa, Prayagraj, Uttar Pradesh.</p><div class="actions"><a class="btn" href="#booking">Send Booking Enquiry →</a><a class="btn secondary" href="#fleet">Explore Fleet</a></div></div><div class="truck-art"><div class="big">🚛</div><div class="road-line"></div></div></section>
@@ -139,6 +139,29 @@ section:not(.hero):not(.owner-profile-photo){position:relative}
 </details></section>
 
 <section id="tracking" class="contact"><div class="section-head"><div class="kicker">Shipment updates</div><h2>Track Your Booking</h2><p>अपनी Booking ID और वही मोबाइल नंबर डालें जो बुकिंग में दिया था।</p></div><div class="tracking-wrap"><form id="trackForm" class="track-form"><input id="trackId" inputmode="numeric" placeholder="Booking ID" required><input id="trackPhone" inputmode="tel" placeholder="Registered mobile number" required><button type="submit">Track Booking</button></form><div id="trackResult" class="track-result" aria-live="polite"></div></div></section>
+
+<section id="customer-service" class="contact">
+ <div class="section-head"><div class="kicker">We are here to help</div><h2>Customer Service & Support</h2><p>बुकिंग, ट्रक, पेमेंट या डिलीवरी से जुड़ी सहायता के लिए अपना संदेश भेजें। आपकी सहायता रिक्वेस्ट ऑनलाइन सेव होगी।</p></div>
+ <div class="cards" style="max-width:1000px;margin:0 auto 24px">
+  <article class="card"><div class="ico">🎧</div><h3>Customer Support</h3><p>अपनी समस्या या सवाल लिखकर सहायता रिक्वेस्ट भेजें।</p></article>
+  <article class="card"><div class="ico">📦</div><h3>Booking Help</h3><p>Booking ID दें ताकि आपकी बुकिंग से जुड़ी बात समझने में मदद मिले।</p></article>
+  <article class="card"><div class="ico">🛣️</div><h3>Delivery Updates</h3><p>रूट, लोडिंग और डिलीवरी से जुड़े सवाल भेज सकते हैं।</p></article>
+ </div>
+ <div class="form-wrap">
+  <div class="form-info"><div class="eyebrow">Customer care desk</div><h2>How can we help?</h2><p>अपनी सही संपर्क जानकारी दें। टीम आपकी रिक्वेस्ट देखकर दिए गए नंबर पर संपर्क कर सकती है।</p><ul><li>✓ Booking और tracking सहायता</li><li>✓ Payment और quotation सवाल</li><li>✓ General feedback और शिकायत</li></ul></div>
+  <form class="form" id="supportForm">
+   <div class="field"><label for="supportName">आपका नाम *</label><input id="supportName" name="name" required maxlength="100" placeholder="अपना नाम"></div>
+   <div class="field"><label for="supportPhone">मोबाइल नंबर *</label><input id="supportPhone" name="phone" required inputmode="tel" pattern="[0-9+ -]{8,18}" placeholder="मोबाइल नंबर"></div>
+   <div class="field"><label for="supportCategory">सहायता का विषय *</label><select id="supportCategory" name="category" required><option value="">विषय चुनें</option><option>Booking सहायता</option><option>Truck / वाहन जानकारी</option><option>Tracking / Delivery</option><option>Payment / बिल</option><option>शिकायत</option><option>अन्य सवाल</option></select></div>
+   <div class="field"><label for="supportBooking">Booking ID (यदि हो)</label><input id="supportBooking" name="booking_id" inputmode="numeric" placeholder="Booking reference"></div>
+   <div class="field full"><label for="supportMessage">आपकी समस्या या सवाल *</label><textarea id="supportMessage" name="message" required minlength="5" maxlength="2000" placeholder="कृपया विस्तार से लिखें..."></textarea></div>
+   <div class="field full"><button class="btn dark" type="submit">Send Support Request →</button></div>
+   <div id="supportStatus" class="form-status" role="status" aria-live="polite"></div>
+  </form>
+ </div>
+ <details class="admin" style="max-width:850px"><summary>🔐 Owner Admin — Customer Support Requests</summary><div class="admin-row"><input type="password" id="supportAdminKey" placeholder="Admin key"><button class="btn dark" id="loadSupportBtn" type="button">View Support Requests</button></div><p class="notice">ग्राहकों की सहायता रिक्वेस्ट केवल Admin Key से देखी जा सकती हैं।</p><div id="supportAdminStatus" class="notice" role="status"></div><div id="supportAdminList" class="booking-list"></div></details>
+</section>
+
 <section id="booking"><div class="section-head"><div class="kicker">Get in touch</div><h2>Transport Booking Enquiry</h2><p>Fill in your requirement. Your enquiry will be saved online when the server database is configured.</p></div><div class="form-wrap"><div class="form-info"><div class="eyebrow">Let's discuss your load</div><h2>Request a callback</h2><p>Share your route and goods details. Sailesh Kumar can review the enquiry and contact you using the details you provide.</p><ul><li>✓ Pickup and destination</li><li>✓ Goods and load details</li><li>✓ Preferred date</li></ul></div><form class="form" id="bookingForm"><div class="field"><label for="name">Your name *</label><input id="name" name="name" required placeholder="Enter your name"></div><div class="field"><label for="phone">Mobile number *</label><input id="phone" name="phone" required inputmode="tel" pattern="[0-9+ -]{8,18}" placeholder="Your contact number"></div><div class="field"><label for="pickup">Pickup location *</label><input id="pickup" name="pickup" required placeholder="Loading location"></div><div class="field"><label for="destination">Destination *</label><input id="destination" name="destination" required placeholder="Delivery location"></div><div class="field"><label for="date">Preferred date (DD/MM/YYYY)</label><input id="date" name="date" type="text" inputmode="numeric" placeholder="DD/MM/YYYY" title="Date DD/MM/YYYY format mein bharein, jaise 25/12/2026" autocomplete="off"></div><div class="field"><label for="goods">Goods / load type</label><input id="goods" name="goods" placeholder="Describe goods and weight"></div><div class="field full"><label for="message">Additional details</label><textarea id="message" name="message" placeholder="Any other transport requirement"></textarea></div><div class="field full"><button class="btn dark" type="submit">Submit Booking Enquiry →</button></div><div id="formStatus" class="form-status" role="status"></div></form></div></section>
 <section class="contact" id="contact"><div class="section-head"><div class="kicker">Find us</div><h2>Contact & Location</h2><p>Based in Village Post Panduwa, Prayagraj, Uttar Pradesh.</p></div><div class="contact-grid"><div class="contact-card"><div class="ico">👤</div><strong>Sailesh Kumar</strong><p>Truck Owner</p></div><div class="contact-card"><div class="ico">📍</div><strong>Village Post Panduwa</strong><p>Prayagraj, Uttar Pradesh, India</p></div><div class="contact-card"><div class="ico">📝</div><strong>Online Enquiry</strong><p>Use the booking form to share your contact and transport requirement.</p></div></div></section>
 </main>
@@ -197,6 +220,28 @@ $('#loadBookingsBtn').addEventListener('click',async()=>{
  finally{button.disabled=false}
 });
 $('#uploadBtn').addEventListener('click',async()=>{const files=$('#photoFiles').files,key=$('#adminKey').value,status=$('#uploadStatus');if(!files.length){status.textContent='Please choose one or more photos from your phone.';return}if(!key){status.textContent='Please enter the admin key.';return}const fd=new FormData();for(const f of files)fd.append('photos',f);status.textContent='Uploading photos…';try{const r=await fetch('/api/admin/photos',{method:'POST',headers:{'x-admin-key':key},body:fd});const d=await r.json();if(!r.ok)throw new Error(d.error||'Upload failed');status.textContent='✓ '+d.uploaded+' photo(s) uploaded. They are now in the online gallery.';$('#photoFiles').value='';$('#photoPreview').innerHTML='';await loadGallery()}catch(err){status.textContent='Upload failed: '+err.message+'. Check server storage configuration.'}});
+
+$('#supportForm').addEventListener('submit',async e=>{
+ e.preventDefault();const form=e.currentTarget,status=$('#supportStatus');if(!form.checkValidity()){form.reportValidity();return}
+ status.textContent='आपकी सहायता रिक्वेस्ट भेजी जा रही है…';
+ const payload=Object.fromEntries(new FormData(form).entries());
+ try{const r=await fetch('/api/support',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)});const d=await r.json();if(!r.ok)throw new Error(d.error||'Request save नहीं हुई');status.textContent='✓ आपकी सहायता रिक्वेस्ट सेव हो गई। Reference: '+d.id;form.reset()}
+ catch(err){status.textContent='रिक्वेस्ट सेव नहीं हुई: '+err.message}
+});
+$('#loadSupportBtn').addEventListener('click',async()=>{
+ const key=$('#supportAdminKey').value.trim(),status=$('#supportAdminStatus'),list=$('#supportAdminList'),button=$('#loadSupportBtn');
+ if(!key){status.textContent='पहले Admin Key भरें।';return}
+ button.disabled=true;status.textContent='Support requests लोड हो रही हैं…';list.replaceChildren();
+ try{const r=await fetch('/api/admin/support',{headers:{'x-admin-key':key,'Accept':'application/json'},cache:'no-store'});const d=await r.json();if(!r.ok)throw new Error(d.error||'Requests नहीं खुलीं');
+ const items=Array.isArray(d.requests)?d.requests:[];if(!items.length){status.textContent='अभी कोई support request नहीं है।';return}
+ status.textContent='कुल '+items.length+' support requests मिलीं।';
+ for(const item of items){const card=document.createElement('article');card.className='booking-record';const head=document.createElement('div');head.className='booking-record-head';const ref=document.createElement('strong');ref.textContent='Support Reference: '+item.id;const time=document.createElement('span');time.textContent=item.created_at?new Date(item.created_at).toLocaleString('en-IN'):'';head.append(ref,time);card.append(head);
+ const grid=document.createElement('div');grid.className='booking-record-grid';
+ for(const [label,value] of [['नाम',item.name],['मोबाइल',item.phone],['विषय',item.category],['Booking ID',item.booking_id||'—'],['संदेश',item.message]]){const field=document.createElement('div');field.className='booking-field'+(label==='संदेश'?' full':'');const title=document.createElement('strong');title.textContent=label;const detail=document.createElement('span');detail.textContent=value||'—';field.append(title,detail);grid.append(field)}
+ card.append(grid);list.append(card)}
+ }catch(err){status.textContent='त्रुटि: '+err.message}finally{button.disabled=false}
+});
+
 </script>
 <script>(async()=>{try{const r=await fetch('/owner-profile.jpg.b64',{cache:'no-store'});if(!r.ok)throw new Error('photo asset unavailable');const b64=(await r.text()).trim();const img=document.getElementById('ownerPhotoTopImg');img.src='data:image/jpeg;base64,'+b64;document.getElementById('ownerPhotoTop').style.display='block';}catch(e){console.warn('Owner profile photo unavailable',e)}})();</script>
 </body></html>
