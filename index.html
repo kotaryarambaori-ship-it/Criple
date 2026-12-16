@@ -60,6 +60,61 @@
 .tracking-wrap{max-width:760px;margin:auto;padding:26px;border:1px solid var(--line);border-radius:18px;background:#fff;box-shadow:0 12px 32px #13283d0b}.track-form{display:grid;grid-template-columns:1fr 1fr;gap:12px}.track-form input,.track-form button{padding:13px;border:1px solid #dce4ec;border-radius:10px}.track-form button{background:var(--navy);color:#fff;font-weight:800;cursor:pointer}.track-result{margin-top:16px;line-height:1.7}.status-pill{display:inline-block;padding:5px 11px;border-radius:99px;background:#e7f4ec;color:#176b42;font-weight:800}.admin-controls{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px;padding-top:12px;border-top:1px solid var(--line)}.admin-controls select,.admin-controls input{padding:9px;border:1px solid #dce4ec;border-radius:8px}.pay-link{display:inline-flex;margin-top:10px;padding:12px 16px;background:#16865c;color:#fff;border-radius:10px;font-weight:800}@media(max-width:520px){.track-form{grid-template-columns:1fr}}
 
 .owner-profile-photo{display:none;background:#f7f9fb;text-align:center;padding:58px 5%}.owner-profile-photo img{display:block;width:min(100%,520px);max-height:650px;object-fit:contain;margin:0 auto;border-radius:18px;border:3px solid #ffffff;box-shadow:0 16px 40px #0002}.owner-profile-photo p{margin:12px 0 0;font-weight:800;letter-spacing:.5px;color:var(--navy)}
+
+/* Professional colourful transport theme */
+:root{--navy:#071a33;--blue:#075985;--orange:#ff7a18;--cream:#fff8ec;--green:#0f9d70;--ink:#10263f;--muted:#5e7187;--line:#dce7f1}
+body{background:linear-gradient(180deg,#fff 0%,#f3f8ff 34%,#fff8ef 72%,#f5fbff 100%);background-attachment:fixed}
+.top{background:linear-gradient(100deg,#071a33,#075985 55%,#0e7490);color:#fff}
+.portal-strip{background:linear-gradient(90deg,#e0f2fe,#fff7ed,#dcfce7);border-color:#c9e2f3}
+.nav{border-bottom:1px solid #e2edf5}
+.logo{background:linear-gradient(135deg,#ff7a18,#ffd166 55%,#fb7185);box-shadow:0 7px 18px #f9731640}
+.btn{background:linear-gradient(110deg,#ff7a18,#ffb020 55%,#ffd166);color:#14263a;transition:transform .22s,box-shadow .22s,filter .22s;position:relative;overflow:hidden}
+.btn:hover{transform:translateY(-3px);box-shadow:0 13px 28px #f9731655;filter:saturate(1.15)}
+.btn:active{transform:translateY(0) scale(.98)}
+.btn.dark{background:linear-gradient(110deg,#073763,#087eaa 65%,#0e9f9a);color:#fff}
+.btn.secondary{background:linear-gradient(135deg,#fff,#eff8ff);border:1px solid #b9d8ee;color:#073763}
+.hero{background-image:linear-gradient(112deg,#06172bf2 2%,#075985e8 56%,#0e7490a8),radial-gradient(circle at 82% 18%,#ff9b3d,transparent 38%),url('https://images.unsplash.com/photo-1601584115197-04ecc0da31d7?auto=format&fit=crop&w=1800&q=85');background-size:cover,cover,cover}
+.hero h1{letter-spacing:-1.5px;text-shadow:0 5px 25px #00172c55}
+.hero h1 em{background:linear-gradient(90deg,#ffd166,#ff8a25,#ffcf70);-webkit-background-clip:text;background-clip:text;color:transparent}
+.hero .eyebrow{color:#ffcf70}
+.truck-art{border-color:#ffffff66;box-shadow:inset 0 0 55px #ffffff12,0 22px 55px #00172c55}
+.truck-art .big{filter:drop-shadow(0 18px 22px #0008)}
+.stats{background:linear-gradient(90deg,#bae6fd,#fed7aa,#bbf7d0);gap:2px}
+.stat{background:linear-gradient(145deg,#fff,#f0f9ff)}
+.stat strong{background:linear-gradient(90deg,#075985,#0e9f8a);-webkit-background-clip:text;background-clip:text;color:transparent}
+section:not(.hero):not(.owner-profile-photo){position:relative}
+.section-head h2{letter-spacing:-.5px}
+.section-head .kicker{color:#e76b12}
+.card,.contact-card{border:1px solid #dbe8f3;background:linear-gradient(145deg,#fff 0%,#f8fcff 100%);box-shadow:0 12px 32px #123c5c0d}
+.card:hover,.contact-card:hover{border-color:#9ccce8;box-shadow:0 20px 42px #0759851c}
+.card .ico{background:linear-gradient(135deg,#ffedd5,#dbeafe 55%,#dcfce7);box-shadow:inset 0 0 0 1px #fff}
+.fleet{background:linear-gradient(135deg,#fff4df,#eef8ff 52%,#e8fff4)}
+.fleet-visual{background-color:#0b3554}
+.gallery{background:linear-gradient(135deg,#eaf6ff,#fff7ed 52%,#effcf5)}
+.photo{background:linear-gradient(135deg,#c7e8fa,#ffe3c2,#d4f5e5);box-shadow:0 8px 22px #123c5c18}
+.owner-profile-photo{background:linear-gradient(135deg,#e0f2fe 0%,#fff7ed 48%,#dcfce7 100%);border-top:1px solid #d9e9f4;border-bottom:1px solid #d9e9f4;overflow:hidden}
+.owner-profile-photo:before{content:"";position:absolute;inset:0;background:radial-gradient(circle at 12% 25%,#38bdf822,transparent 28%),radial-gradient(circle at 90% 80%,#fb923c22,transparent 30%);pointer-events:none}
+.owner-profile-photo .section-head,.owner-profile-photo img,.owner-profile-photo>p{position:relative;z-index:1}
+.owner-profile-photo img{animation:none!important;transform:none!important;filter:none!important}
+.form-wrap{box-shadow:0 22px 60px #0b35541c;border:1px solid #dceaf4}
+.form-info{background:linear-gradient(145deg,#071a33,#075985 65%,#0e7490)}
+.form input:focus,.form textarea:focus,.form select:focus,.track-form input:focus{border-color:#0e91b8;box-shadow:0 0 0 3px #38bdf833}
+.contact{background:linear-gradient(135deg,#eaf6ff,#fff7ed 55%,#effcf5)}
+.contact-card .ico{background:linear-gradient(135deg,#dbeafe,#ffedd5)}
+.admin{border:1px solid #c6ddeb;box-shadow:0 10px 28px #123c5c0a}
+.ticker{background:linear-gradient(90deg,#ff8a25,#ffd166,#38bdf8,#34d399,#ff8a25);background-size:250% 100%;animation:colourFlow 12s linear infinite}
+.footer{background:linear-gradient(110deg,#06172b,#073763 58%,#075985);border-top:4px solid #ff9a36}
+.whatsapp-share{background:linear-gradient(110deg,#16a34a,#22c55e);box-shadow:0 10px 28px #08744355}
+@keyframes colourFlow{0%{background-position:0% 50%}100%{background-position:250% 50%}}
+@keyframes softFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
+@keyframes entranceGlow{0%,100%{box-shadow:0 0 0 #38bdf800}50%{box-shadow:0 0 28px #38bdf833}}
+.truck-art{animation:entranceGlow 5s ease-in-out infinite}
+.stat{transition:transform .25s,box-shadow .25s}
+.stat:hover{transform:translateY(-5px);box-shadow:0 12px 25px #0759851b;position:relative;z-index:1}
+.card .ico{transition:transform .3s}
+.card:hover .ico{transform:rotate(-7deg) scale(1.08)}
+@media(prefers-reduced-motion:reduce){.ticker,.truck-art,.stat,.card .ico{animation:none!important;transition:none!important}}
+@media(max-width:800px){.owner-profile-photo{padding:44px 5%}.owner-profile-photo img{max-height:560px}}
 </style>
 </head>
 <body>
